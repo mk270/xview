@@ -14,7 +14,7 @@ libolgx_la_SOURCES = \
     ol_sb.c \
     ol_slider.c
 
-AM_CPPFLAGS = $(SYS_INCLUDES) -std=c89
+AM_CPPFLAGS = $(SYS_INCLUDES) -I$(top_builddir) -std=c89
 
-${includedir}/olgx/olgx.h : olgx.h
-	cp -a $< $@
+olgxincludedir = $(includedir)/olgx
+olgxinclude_HEADERS = olgx.h

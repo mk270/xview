@@ -15,12 +15,12 @@ static char     sccsid[] = "@(#)ndet_read.c 20.12 93/06/28 Copyr 1985 Sun Micro"
  * not already in the middle of it.
  */
 
+#include <unistd.h>
 #include <xview_private/ntfy.h>
 #include <xview_private/ndet.h>
 #include <xview_private/ndis.h>	/* For ndis_client == NTFY_CLIENT_NULL check */
 #include <errno.h>
 
-extern          errno;
 extern int      notify_exclude_fd;
 
 static Notify_value ndet_read_in_func();
@@ -29,11 +29,11 @@ static int      ndet_read_done;
 
 static Notify_client ndet_read_nclient = (Notify_client) & ndet_read_done;
 
-extern int
+ssize_t
 read(fd, buf, nbytes)
-    register int    fd;
-    char           *buf;
-    int             nbytes;
+    int             fd;
+    void           *buf;
+    size_t          nbytes;
 {
     int             ndelay;
     Notify_error    return_code;

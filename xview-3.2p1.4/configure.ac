@@ -28,7 +28,7 @@ AM_PROG_AR
 LT_INIT
 
 # Compiler flags
-AC_SUBST([CFLAGS], ["-O2 -fPIC"])
+AC_SUBST([CFLAGS], ["-O2 -fPIC -fcommon"])
 SYS_INCLUDES="-isystem ${prefix}/include"
 AC_SUBST([SYS_INCLUDES])
 
@@ -60,6 +60,18 @@ AC_CHECK_FUNCS([bzero dup2 getcwd gethostname getpagesize gettimeofday isascii i
 # Add X11 flags to global variables
 CPPFLAGS="$CPPFLAGS $X_CFLAGS"
 LIBS="$LIBS $X_LIBS -lX11"
+
+# Stage olgx.h under olgx/ in the build tree so <olgx/olgx.h> resolves during in-tree builds
+AC_CONFIG_COMMANDS([olgx-staging],
+  [mkdir -p olgx &&
+   test -e olgx/olgx.h || ln -sf "$ac_abs_top_srcdir/lib/libolgx/olgx.h" olgx/olgx.h])
+
+# RPC headers are in libtirpc on modern systems (glibc dropped them)
+PKG_CHECK_MODULES([TIRPC], [libtirpc],
+  [CPPFLAGS="$CPPFLAGS $TIRPC_CFLAGS"
+   LIBS="$LIBS $TIRPC_LIBS"],
+  [AC_CHECK_HEADER([rpc/rpc.h],,
+     AC_MSG_ERROR([rpc/rpc.h not found; install libtirpc-dev]))])
 
 AC_CONFIG_FILES([
 	Makefile
