@@ -7,13 +7,15 @@
 set -eu
 cd $(dirname $0)
 
-configure () {
+BUILD=../build
+
+clean-and-configure () {
 	autoreconf -fi
 	make -k distclean || true
-	./configure --prefix=$(realpath ../../build)
+	./configure --prefix=$(realpath $BUILD)
 }
 
-(cd xview-3.2p1.4 && configure)
+(cd xview-3.2p1.4 && clean-and-configure)
 
 make xviewauto
 make olvwmauto
